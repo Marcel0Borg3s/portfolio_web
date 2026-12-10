@@ -1,6 +1,9 @@
-# Serve o SPA e faz o proxy da API na mesma origem (sem CORS no navegador).
+# Renderizado pelo entrypoint do nginx (envsubst) com:
+#   APP_PREFIX    subcaminho do site ("" = raiz)
+#   API_UPSTREAM  host:porta do backend Django
+#   APP_REDIRECT  bloco opcional que redireciona /prefixo para /prefixo/
 upstream portfolio_api {
-    server api:8010;
+    server ${API_UPSTREAM};
 }
 
 server {
@@ -16,9 +19,17 @@ server {
     add_header Permissions-Policy "camera=(), microphone=(), geolocation=()" always;
     add_header Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'" always;
 
-    location /api/ {
+    ${APP_REDIRECT}
+
+    location = /healthz {
+        access_log off;
+        add_header Content-Type text/plain;
+        return 200 "ok\n";
+    }
+
+    # API, estáticos do admin (WhiteNoise) e mídia: tudo no mesmo backend.
+    location ${APP_PREFIX}/api/ {
         proxy_pass http://portfolio_api;
-        # $http_host preserva a porta quando o site não está na 80/443 padrão.
         proxy_set_header Host $http_host;
         proxy_set_header X-Real-IP $remote_addr;
         proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
@@ -26,20 +37,27 @@ server {
         proxy_read_timeout 90s;
     }
 
-    location /media/ {
+    location ${APP_PREFIX}/static/ {
+        proxy_pass http://portfolio_api;
+        proxy_set_header Host $http_host;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        expires 7d;
+    }
+
+    location ${APP_PREFIX}/media/ {
         proxy_pass http://portfolio_api;
         proxy_set_header Host $http_host;
         proxy_set_header X-Forwarded-Proto $scheme;
     }
 
     # Arquivos com hash no nome: cache longo.
-    location /assets/ {
+    location ${APP_PREFIX}/assets/ {
         expires 1y;
         access_log off;
         try_files $uri =404;
     }
 
-    location / {
-        try_files $uri /index.html;
+    location ${APP_PREFIX}/ {
+        try_files $uri ${APP_PREFIX}/index.html;
     }
 }

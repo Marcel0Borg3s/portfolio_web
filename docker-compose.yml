@@ -8,8 +8,14 @@ services:
     build:
       context: .
       args:
-        # Vazio: a API responde na mesma origem, via proxy do nginx.
+        # Raiz do domínio. Para subcaminho, use VITE_BASE=/prefixo/ e
+        # VITE_API_URL=/prefixo, e ajuste APP_PREFIX abaixo.
+        VITE_BASE: /
         VITE_API_URL: ""
+    environment:
+      APP_PREFIX: ""
+      API_UPSTREAM: "api:8010"
+      APP_REDIRECT: ""
     restart: unless-stopped
     ports:
       - "${WEB_PORT:-8081}:80"
