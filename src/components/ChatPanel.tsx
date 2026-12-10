@@ -156,9 +156,9 @@ export function ChatPanel({
         )}
       </header>
 
-      <div className="relative flex-1 space-y-4 overflow-y-auto p-4">
+      <div className="relative flex flex-1 flex-col gap-4 overflow-y-auto p-4">
         {empty && (
-          <div className="space-y-3">
+          <>
             <p className="text-sm leading-relaxed text-stone-600 dark:text-stone-300">
               {siteConfig.assistant.greeting}
             </p>
@@ -178,7 +178,20 @@ export function ChatPanel({
                 </button>
               ))}
             </div>
-          </div>
+
+            {knowledge && knowledge.sections.length > 0 && (
+              <div className="mt-auto pt-2">
+                <p className="meta">o que ele leu</p>
+                <div className="mt-2 flex flex-wrap gap-1.5">
+                  {knowledge.sections.map((section) => (
+                    <span key={section.kind} className="chip">
+                      {section.title.replace(/\s*\(.*?\)\s*/, '')}
+                    </span>
+                  ))}
+                </div>
+              </div>
+            )}
+          </>
         )}
 
         {chat.messages.map((message) => (

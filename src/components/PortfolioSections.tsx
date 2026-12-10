@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import type { ReactNode } from 'react'
 
 import { siteConfig } from '../config/site'
@@ -155,8 +156,8 @@ function ProjectCard({ item }: { item: Project }) {
           ))}
         </div>
       )}
-      {(item.repository_url || item.deploy_url) && (
-        <div className="mt-4 flex gap-3 text-sm">
+      {(item.repository_url || item.deploy_url || item.secondary_url) && (
+        <div className="mt-4 flex flex-wrap gap-3 text-sm">
           {item.repository_url && (
             <a className="text-accent hover:underline" href={item.repository_url} target="_blank" rel="noreferrer">
               Repositório ↗
@@ -165,6 +166,11 @@ function ProjectCard({ item }: { item: Project }) {
           {item.deploy_url && (
             <a className="text-accent hover:underline" href={item.deploy_url} target="_blank" rel="noreferrer">
               Demo ↗
+            </a>
+          )}
+          {item.secondary_url && (
+            <a className="text-accent hover:underline" href={item.secondary_url} target="_blank" rel="noreferrer">
+              {item.secondary_label || 'Link'} ↗
             </a>
           )}
         </div>
@@ -194,6 +200,31 @@ function CertificationRow({ item }: { item: Certification }) {
         )}
       </div>
     </li>
+  )
+}
+
+function CertificationsList({ items }: { items: Certification[] }) {
+  const [showAll, setShowAll] = useState(false)
+  const limit = 8
+  const visible = showAll ? items : items.slice(0, limit)
+
+  return (
+    <div className="card px-5 py-2">
+      <ul>
+        {visible.map((item) => (
+          <CertificationRow key={item.id} item={item} />
+        ))}
+      </ul>
+      {items.length > limit && (
+        <button
+          type="button"
+          onClick={() => setShowAll((current) => !current)}
+          className="py-3 text-xs font-medium text-accent hover:underline"
+        >
+          {showAll ? 'mostrar menos' : `ver as outras ${items.length - limit}`}
+        </button>
+      )}
+    </div>
   )
 }
 
@@ -244,11 +275,7 @@ export function PortfolioSections({ portfolio }: { portfolio: Portfolio }) {
 
       {certifications.length > 0 && (
         <Section index="06" id="certificacoes" title={labels.certifications} count={certifications.length}>
-          <ul className="card px-5 py-2">
-            {certifications.map((item) => (
-              <CertificationRow key={item.id} item={item} />
-            ))}
-          </ul>
+          <CertificationsList items={certifications} />
         </Section>
       )}
     </>

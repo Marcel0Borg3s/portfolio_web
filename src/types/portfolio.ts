@@ -52,6 +52,8 @@ export interface Project {
   technologies: string
   repository_url: string
   deploy_url: string
+  secondary_url: string
+  secondary_label: string
   is_featured: boolean
   priority: number
   created_at: string
