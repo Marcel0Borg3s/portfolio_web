@@ -3,7 +3,7 @@ import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vite'
 
 // O backend roda separado (portfolio.ia, Django).
-// VITE_BASE permite publicar o site em um subcaminho (ex.: /portifolio_mb/).
+// VITE_BASE permite publicar o site em um subcaminho (ex.: /portfolio_mb/).
 export default defineConfig({
   base: process.env.VITE_BASE || '/',
   plugins: [react(), tailwindcss()],
