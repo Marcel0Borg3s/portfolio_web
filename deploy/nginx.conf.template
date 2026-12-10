@@ -2,6 +2,14 @@
 #   APP_PREFIX    subcaminho do site ("" = raiz)
 #   API_UPSTREAM  host:porta do backend Django
 #   APP_REDIRECT  bloco opcional que redireciona /prefixo para /prefixo/
+
+# Atrás do Traefik, o esquema real vem no X-Forwarded-Proto; sem proxy, é $scheme.
+# Sem isso o Django acha que a requisição é HTTP e redireciona em loop.
+map $http_x_forwarded_proto $portfolio_proto {
+    default $http_x_forwarded_proto;
+    ""      $scheme;
+}
+
 upstream portfolio_api {
     server ${API_UPSTREAM};
 }
@@ -12,6 +20,9 @@ server {
 
     root /usr/share/nginx/html;
     index index.html;
+
+    # Location relativo: o navegador mantém o esquema atual (https no proxy).
+    absolute_redirect off;
 
     add_header X-Content-Type-Options nosniff always;
     add_header Referrer-Policy strict-origin-when-cross-origin always;
@@ -27,27 +38,35 @@ server {
         return 200 "ok\n";
     }
 
-    # API, estáticos do admin (WhiteNoise) e mídia: tudo no mesmo backend.
+    # API, admin, estáticos do admin (WhiteNoise) e mídia: tudo no mesmo backend.
     location ${APP_PREFIX}/api/ {
         proxy_pass http://portfolio_api;
         proxy_set_header Host $http_host;
         proxy_set_header X-Real-IP $remote_addr;
         proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
-        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_set_header X-Forwarded-Proto $portfolio_proto;
         proxy_read_timeout 90s;
+    }
+
+    location ${APP_PREFIX}/admin/ {
+        proxy_pass http://portfolio_api;
+        proxy_set_header Host $http_host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $portfolio_proto;
     }
 
     location ${APP_PREFIX}/static/ {
         proxy_pass http://portfolio_api;
         proxy_set_header Host $http_host;
-        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_set_header X-Forwarded-Proto $portfolio_proto;
         expires 7d;
     }
 
     location ${APP_PREFIX}/media/ {
         proxy_pass http://portfolio_api;
         proxy_set_header Host $http_host;
-        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_set_header X-Forwarded-Proto $portfolio_proto;
     }
 
     # Arquivos com hash no nome: cache longo.
