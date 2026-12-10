@@ -108,8 +108,24 @@ O backend do portfolio.ia já está rodando em http://127.0.0.1:8010.
 
 ## Deploy
 
-`npm run build` gera `dist/`, que é estático. No servidor, sirva o `dist/` e ajuste:
+### Docker (recomendado)
+
+O repositório traz `Dockerfile` (build do Vite + nginx) e `docker-compose.yml`. Ele entra na rede externa `portfolio`, criada pelo compose do backend, e chama a API pelo próprio nginx, na mesma origem, então não precisa de CORS.
+
+    # no repositório do backend, uma vez:
+    docker compose up -d --build
+    # neste repositório:
+    docker compose up -d --build
+
+O front responde em `http://localhost:8081` (ajuste `WEB_PORT`) e acessa `/api/...` e `/media/...` pelo proxy. O build usa `VITE_API_URL` vazio de propósito: as chamadas ficam relativas.
+
+### Estático
+
+`npm run build` gera `dist/`, que é estático. Servindo sem Docker, ajuste:
 
 - `VITE_API_URL` apontando para o domínio da API (defina antes do build);
 - `DJANGO_CORS_ORIGINS` no backend com a origem do frontend;
 - se o front for servido do mesmo domínio, `DJANGO_CSRF_TRUSTED_ORIGINS` também.
+
+Os headers e a CSP do nginx estão em [deploy/nginx.conf](deploy/nginx.conf), com a explicação no backend em `docs/seguranca.md`.
+

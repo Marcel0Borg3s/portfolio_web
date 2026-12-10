@@ -1,0 +1,22 @@
+# Frontend em produção, na mesma rede do backend.
+#
+#   docker compose up -d --build
+#
+# Requer a rede externa criada pelo compose do backend (portfolio).
+services:
+  web:
+    build:
+      context: .
+      args:
+        # Vazio: a API responde na mesma origem, via proxy do nginx.
+        VITE_API_URL: ""
+    restart: unless-stopped
+    ports:
+      - "${WEB_PORT:-8081}:80"
+    networks:
+      - portfolio
+
+networks:
+  portfolio:
+    external: true
+    name: portfolio
