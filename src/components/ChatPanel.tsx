@@ -10,7 +10,7 @@ interface ChatPanelProps {
   assistant: AssistantState
   knowledge?: KnowledgeState
   profileName: string
-  variant?: 'hero' | 'sheet'
+  variant?: 'hero' | 'sheet' | 'sticky'
   onClose?: () => void
 }
 
@@ -105,7 +105,11 @@ export function ChatPanel({
   return (
     <section
       className={`card relative flex flex-col overflow-hidden ${
-        variant === 'hero' ? 'h-[30rem] sm:h-[32rem]' : 'h-full'
+        variant === 'hero'
+          ? 'h-[30rem] sm:h-[32rem]'
+          : variant === 'sticky'
+            ? 'h-[calc(100dvh-7.5rem)] max-h-[42rem] shadow-xl shadow-stone-900/5 ring-1 ring-accent/10 dark:shadow-black/40'
+            : 'h-full'
       }`}
       aria-label={`${siteConfig.assistant.name}, ${siteConfig.assistant.role}`}
     >

@@ -18,6 +18,7 @@ export interface Profile {
 export interface Experience {
   id: string
   profissional_exp: string
+  priority: number
   created_at: string
   updated_at: string
 }
@@ -52,6 +53,7 @@ export interface Project {
   repository_url: string
   deploy_url: string
   is_featured: boolean
+  priority: number
   created_at: string
   updated_at: string
 }

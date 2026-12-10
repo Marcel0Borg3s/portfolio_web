@@ -1,6 +1,7 @@
 import { API_URL } from './api/client'
 import { ChatDock } from './components/ChatDock'
 import { CVCard } from './components/CVCard'
+import { ChatPanel } from './components/ChatPanel'
 import { Header } from './components/Header'
 import { Hero } from './components/Hero'
 import { PortfolioSections } from './components/PortfolioSections'
@@ -43,15 +44,30 @@ export default function App() {
         {!loading && !error && data && empty && <EmptyPortfolio />}
 
         {!loading && !error && data && !empty && (
-          <>
-            <Hero profile={profile} portfolio={data} assistant={data.assistant} chat={chat} />
-
-            <div className="mx-auto max-w-6xl px-4 sm:px-6">
+          <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:grid lg:grid-cols-[minmax(0,1fr)_380px] lg:gap-8 lg:py-10">
+            <div className="min-w-0">
+              <Hero profile={profile} portfolio={data} />
               <StatusBanners knowledge={data.knowledge} assistant={data.assistant} />
               <PortfolioSections portfolio={data} />
               <CVCard cv={data.candidate.cv} updatedAt={profile?.cv_updated_at ?? null} />
             </div>
-          </>
+
+            <aside className="hidden lg:block" aria-label="Assistente do portfólio">
+              <div className="sticky top-20">
+                <ChatPanel
+                  chat={chat}
+                  assistant={data.assistant}
+                  knowledge={data.knowledge}
+                  profileName={firstName}
+                  variant="sticky"
+                />
+                <p className="mt-2 px-1 text-[11px] leading-snug text-stone-500 dark:text-stone-500">
+                  {siteConfig.assistant.name} acompanha a rolagem da página. Pergunte a qualquer
+                  momento.
+                </p>
+              </div>
+            </aside>
+          </div>
         )}
       </main>
 

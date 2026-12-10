@@ -36,11 +36,13 @@ npm run preview
 ## O que a tela faz
 
 - Lê `GET /api/v1/portfolio/` uma vez e renderiza perfil, seções, currículo e estado do assistente.
+- O chat fica fixo na coluna da direita no desktop e acompanha a rolagem; abaixo de 1024px ele
+  vira a barra do assistente na parte de baixo da tela.
 - Botões de ver (abre o arquivo inline) e baixar o currículo, no topo, no card do arquivo e no
   cabeçalho.
-- Chat em destaque no hero, com personagem, sugestões de pergunta e resposta aparecendo como se
-  estivesse digitando.
-- No celular, o assistente vira um atalho fixo na parte de baixo da tela.
+- Sugestões de pergunta e resposta aparecendo como se estivesse digitando.
+- Ordem de interesse: as seções usam o campo `priority` da API (maior primeiro), configurável no
+  admin do Django, sem mexer no front.
 - Trata carregando, API fora do ar, índice não construído, IA sem chave e recusa de pergunta fora
   do escopo.
 - A conversa continua ao recarregar a página (`sessionStorage` + `session_id`).

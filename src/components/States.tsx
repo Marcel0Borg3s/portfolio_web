@@ -123,5 +123,5 @@ export function StatusBanners({
 
   if (notices.length === 0) return null
 
-  return <div className="mx-auto mt-6 max-w-6xl space-y-2 px-4 sm:px-6">{notices}</div>
+  return <div className="mt-6 space-y-2">{notices}</div>
 }

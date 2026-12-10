@@ -7,6 +7,8 @@ import { defineConfig } from 'vite'
 export default defineConfig({
   plugins: [react(), tailwindcss()],
   server: {
+    // Escuta em IPv4 e IPv6: localhost:5173 e 127.0.0.1:5173 respondem.
+    host: true,
     port: 5173,
     strictPort: true,
   },

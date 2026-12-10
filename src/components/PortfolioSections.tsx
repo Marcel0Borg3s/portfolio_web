@@ -47,6 +47,17 @@ function splitHeadline(text: string): [string, string] {
   return [text.slice(0, cut), text.slice(cut + 2)]
 }
 
+/**
+ * Ordem de interesse: prioridade maior primeiro (configurada no admin).
+ * A API já entrega ordenado; repetir aqui protege o layout de qualquer mudança.
+ */
+function byInterest<T extends { priority: number; created_at: string }>(items: T[]): T[] {
+  return [...items].sort(
+    (left, right) =>
+      right.priority - left.priority || left.created_at.localeCompare(right.created_at),
+  )
+}
+
 function ExperienceCard({ item }: { item: Experience }) {
   const [headline, body] = splitHeadline(item.profissional_exp)
 
@@ -187,7 +198,10 @@ function CertificationRow({ item }: { item: Certification }) {
 }
 
 export function PortfolioSections({ portfolio }: { portfolio: Portfolio }) {
-  const { experience, education, skills, projects, certifications } = portfolio.sections
+  const { education, skills } = portfolio.sections
+  const experience = byInterest(portfolio.sections.experience)
+  const projects = byInterest(portfolio.sections.projects)
+  const certifications = portfolio.sections.certifications
   const labels = siteConfig.sections
 
   return (
