@@ -7,6 +7,22 @@ export const siteConfig = {
   description:
     'Portfólio profissional com assistente de IA que responde apenas com base no currículo.',
 
+  // Contato público. O WhatsApp leva mensagem pronta, para o recrutador só confirmar.
+  contact: {
+    whatsapp: {
+      number: '5519999779611',
+      message: 'Olá Marcelo, vi seu portfólio e quero falar sobre uma oportunidade.',
+    },
+  },
+
+  // Nome exibido para cada categoria de competência vinda do banco.
+  categoryLabels: {
+    operacao: 'Operação',
+    backend: 'Desenvolvimento',
+    processos: 'Processos e controles',
+    dados: 'Indicadores e dados',
+  } as Record<string, string>,
+
   // Personagem do assistente
   assistant: {
     name: 'Nobi',
@@ -31,10 +47,11 @@ export const siteConfig = {
     certifications: 'Cursos e certificações',
   },
 
-  // Textos de interface
+  // Textos de interface. O {format} vira a extensão real do arquivo do currículo.
   ui: {
     viewCv: 'Ver currículo',
     downloadCv: 'Baixar currículo',
+    whatsapp: 'WhatsApp',
     askHere: 'Pergunte sobre o currículo',
     ask: 'Perguntar',
     thinking: 'consultando o currículo...',
@@ -42,7 +59,8 @@ export const siteConfig = {
     sources: 'Fontes',
     emptyChat: 'Comece por uma sugestão ou escreva sua pergunta.',
     cvTitle: 'Currículo completo',
-    cvHint: 'O mesmo arquivo que alimenta o assistente. Abra no navegador ou baixe em PDF ou DOCX.',
+    cvHint:
+      'O mesmo arquivo que alimenta o assistente, em {format}. Abra no Word ou no seu editor e baixe quando quiser.',
   },
 } as const
 
