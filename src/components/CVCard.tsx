@@ -16,6 +16,8 @@ function formatDate(value: string | null): string | null {
 export function CVCard({ cv, updatedAt }: CVCardProps) {
   if (!cv.available) return null
   const updated = formatDate(updatedAt)
+  const extension = cv.filename?.split('.').pop()?.toUpperCase() ?? 'arquivo'
+  const hint = siteConfig.ui.cvHint.replace('{format}', extension)
 
   return (
     <section id="curriculo" className="scroll-mt-24 border-t border-stone-200 py-10 dark:border-stone-800">
@@ -36,7 +38,7 @@ export function CVCard({ cv, updatedAt }: CVCardProps) {
               {updated ? ` · atualizado em ${updated}` : ''}
             </p>
             <p className="mt-2 max-w-xl text-sm leading-relaxed text-stone-600 dark:text-stone-400">
-              {siteConfig.ui.cvHint}
+              {hint}
             </p>
           </div>
         </div>
@@ -50,6 +52,7 @@ export function CVCard({ cv, updatedAt }: CVCardProps) {
           {cv.download_url && (
             <a className="btn-ghost" href={cv.download_url}>
               {siteConfig.ui.downloadCv}
+              <span className="meta !text-inherit">{extension}</span>
             </a>
           )}
         </div>
