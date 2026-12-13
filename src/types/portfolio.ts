@@ -1,8 +1,12 @@
 export interface CVLinks {
   available: boolean
   filename: string | null
+  /** Formatos realmente publicados: "pdf" para leitura, "docx" para edição. */
+  formats: string[]
   view_url: string | null
   download_url: string | null
+  pdf_view_url: string | null
+  pdf_download_url: string | null
 }
 
 export interface Profile {
@@ -28,9 +32,10 @@ export interface Education {
   institution: string
   course: string
   level: string
-  start_year: number
+  start_year: number | null
   end_year: number | null
   description: string
+  priority: number
   created_at: string
   updated_at: string
 }

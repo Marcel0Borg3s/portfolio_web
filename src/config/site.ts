@@ -50,7 +50,9 @@ export const siteConfig = {
   // Textos de interface. O {format} vira a extensão real do arquivo do currículo.
   ui: {
     viewCv: 'Ver currículo',
-    downloadCv: 'Baixar currículo',
+    downloadCv: 'Baixar PDF',
+    downloadDocx: 'DOCX',
+    downloadDocxTitle: 'Baixar em Word, para editar',
     whatsapp: 'WhatsApp',
     askHere: 'Pergunte sobre o currículo',
     ask: 'Perguntar',
@@ -59,8 +61,9 @@ export const siteConfig = {
     sources: 'Fontes',
     emptyChat: 'Comece por uma sugestão ou escreva sua pergunta.',
     cvTitle: 'Currículo completo',
-    cvHint:
-      'O mesmo arquivo que alimenta o assistente, em {format}. Abra no Word ou no seu editor e baixe quando quiser.',
+    cvHintPdf:
+      'PDF para ler agora, no navegador ou no celular. O DOCX é o mesmo arquivo que alimenta o assistente, para quem quiser editar.',
+    cvHintDocx: 'O mesmo arquivo que alimenta o assistente, em {format}. Abra no Word ou no seu editor.',
   },
 } as const
 

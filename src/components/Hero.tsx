@@ -62,7 +62,6 @@ export function Hero({ profile, portfolio }: HeroProps) {
   const whatsapp = siteConfig.contact.whatsapp
   const cv = portfolio.candidate.cv
   const summary = profile?.personal_show?.trim() ?? ''
-  const extension = cv.filename?.split('.').pop()?.toUpperCase() ?? 'arquivo'
   const [lead, ...rest] = summary
     .split(/\n{2,}/)
     .map((paragraph) => paragraph.trim())
@@ -125,10 +124,16 @@ export function Hero({ profile, portfolio }: HeroProps) {
               <span aria-hidden="true">↗</span>
             </a>
           )}
-          {cv.available && cv.download_url && (
-            <a className="btn-ghost" href={cv.download_url}>
+          {cv.pdf_download_url && (
+            <a className="btn-ghost" href={cv.pdf_download_url}>
               {siteConfig.ui.downloadCv}
-              <span className="meta !text-inherit">{extension}</span>
+              <span className="meta !text-inherit">PDF</span>
+            </a>
+          )}
+          {cv.download_url && (
+            <a className="btn-ghost" href={cv.download_url} title={siteConfig.ui.downloadDocxTitle}>
+              {siteConfig.ui.downloadDocx}
+              <span aria-hidden="true">↓</span>
             </a>
           )}
         </div>

@@ -79,13 +79,18 @@ function ExperienceCard({ item }: { item: Experience }) {
 
 function EducationCard({ item }: { item: Education }) {
   const ongoing = item.end_year !== null && item.end_year > CURRENT_YEAR
-  const period = item.end_year
-    ? `${item.start_year} a ${item.end_year}${ongoing ? ' · cursando' : ''}`
-    : `desde ${item.start_year}`
+  const period =
+    item.start_year && item.end_year
+      ? `${item.start_year} a ${item.end_year}${ongoing ? ' · cursando' : ''}`
+      : item.end_year
+        ? `concluída em ${item.end_year}`
+        : item.start_year
+          ? `desde ${item.start_year}`
+          : ''
 
   return (
     <article className="card p-5">
-      <p className="meta">{period}</p>
+      {period && <p className="meta">{period}</p>}
       <h3 className="mt-1 text-base font-semibold text-stone-900 dark:text-stone-100">
         {item.course}
       </h3>
@@ -269,8 +274,9 @@ function CertificationsList({ items }: { items: Certification[] }) {
 }
 
 export function PortfolioSections({ portfolio }: { portfolio: Portfolio }) {
-  const { education, skills } = portfolio.sections
+  const { skills } = portfolio.sections
   const experience = byInterest(portfolio.sections.experience)
+  const education = byInterest(portfolio.sections.education)
   const projects = byInterest(portfolio.sections.projects)
   const certifications = portfolio.sections.certifications
   const labels = siteConfig.sections
