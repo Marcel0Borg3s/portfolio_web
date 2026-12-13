@@ -11,6 +11,9 @@ import type {
   Skill,
 } from '../types/portfolio'
 
+/** Ano corrente fixado no carregamento, fora do render, para não recriar a data a cada frame. */
+const CURRENT_YEAR = new Date().getFullYear()
+
 function Section({
   index,
   id,
@@ -75,7 +78,10 @@ function ExperienceCard({ item }: { item: Experience }) {
 }
 
 function EducationCard({ item }: { item: Education }) {
-  const period = item.end_year ? `${item.start_year} a ${item.end_year}` : `desde ${item.start_year}`
+  const ongoing = item.end_year !== null && item.end_year > CURRENT_YEAR
+  const period = item.end_year
+    ? `${item.start_year} a ${item.end_year}${ongoing ? ' · cursando' : ''}`
+    : `desde ${item.start_year}`
 
   return (
     <article className="card p-5">
@@ -96,18 +102,32 @@ function EducationCard({ item }: { item: Education }) {
   )
 }
 
-function SkillGroups({ items }: { items: Skill[] }) {
+/** Rótulo exibido para a categoria: o mapa de site.ts evita "Operacao" na tela. */
+function categoryLabel(category: string) {
+  const key = category.trim().toLowerCase()
+  const mapped = siteConfig.categoryLabels[key]
+  if (mapped) return mapped
+  const words = key.replace(/[-_]/g, ' ')
+  return words.charAt(0).toUpperCase() + words.slice(1)
+}
+
+function skillGroups(items: Skill[]) {
   const groups = new Map<string, Skill[]>()
   for (const item of items) {
     const key = item.category?.trim() || 'geral'
     groups.set(key, [...(groups.get(key) ?? []), item])
   }
+  return groups
+}
+
+function SkillGroups({ items }: { items: Skill[] }) {
+  const groups = skillGroups(items)
 
   return (
     <div className="grid gap-3 sm:grid-cols-2">
       {[...groups.entries()].map(([category, group]) => (
         <article key={category} className="card p-5">
-          <p className="meta capitalize">{category.replace(/[-_]/g, ' ')}</p>
+          <p className="meta">{categoryLabel(category)}</p>
           <div className="mt-3 flex flex-wrap gap-1.5">
             {group.map((skill) => (
               <span key={skill.id} className="chip" title={skill.description || skill.name}>
@@ -130,14 +150,14 @@ function SkillGroups({ items }: { items: Skill[] }) {
   )
 }
 
-function ProjectCard({ item }: { item: Project }) {
+function ProjectCard({ item, wide = false }: { item: Project; wide?: boolean }) {
   const techs = item.technologies
     .split(',')
     .map((tech) => tech.trim())
     .filter(Boolean)
 
   return (
-    <article className="card flex flex-col p-5">
+    <article className={`card flex flex-col p-5${wide ? ' sm:col-span-2' : ''}`}>
       <div className="flex items-start justify-between gap-3">
         <h3 className="text-base font-semibold text-stone-900 dark:text-stone-100">{item.title}</h3>
         {item.is_featured && (
@@ -147,6 +167,21 @@ function ProjectCard({ item }: { item: Project }) {
       <p className="mt-2 flex-1 text-sm leading-relaxed text-stone-600 dark:text-stone-400">
         {item.description}
       </p>
+      {item.image_url && (
+        <a
+          className="mt-3 block overflow-hidden rounded-xl border border-stone-200 dark:border-stone-800"
+          href={item.image_url}
+          target="_blank"
+          rel="noreferrer"
+        >
+          <img
+            className="h-auto w-full"
+            src={item.image_url}
+            alt={item.image_alt || item.title}
+            loading="lazy"
+          />
+        </a>
+      )}
       {techs.length > 0 && (
         <div className="mt-3 flex flex-wrap gap-1.5">
           {techs.map((tech) => (
@@ -206,7 +241,12 @@ function CertificationRow({ item }: { item: Certification }) {
 function CertificationsList({ items }: { items: Certification[] }) {
   const [showAll, setShowAll] = useState(false)
   const limit = 8
-  const visible = showAll ? items : items.slice(0, limit)
+  const ordered = [...items].sort(
+    (left, right) =>
+      right.priority - left.priority ||
+      (right.issue_date ?? '').localeCompare(left.issue_date ?? ''),
+  )
+  const visible = showAll ? ordered : ordered.slice(0, limit)
 
   return (
     <div className="card px-5 py-2">
@@ -215,13 +255,13 @@ function CertificationsList({ items }: { items: Certification[] }) {
           <CertificationRow key={item.id} item={item} />
         ))}
       </ul>
-      {items.length > limit && (
+      {ordered.length > limit && (
         <button
           type="button"
           onClick={() => setShowAll((current) => !current)}
           className="py-3 text-xs font-medium text-accent hover:underline"
         >
-          {showAll ? 'mostrar menos' : `ver as outras ${items.length - limit}`}
+          {showAll ? 'mostrar menos' : `ver as outras ${ordered.length - limit}`}
         </button>
       )}
     </div>
@@ -258,7 +298,7 @@ export function PortfolioSections({ portfolio }: { portfolio: Portfolio }) {
       )}
 
       {skills.length > 0 && (
-        <Section index="04" id="competencias" title={labels.skills} count={skills.length}>
+        <Section index="04" id="competencias" title={labels.skills} count={skillGroups(skills).size}>
           <SkillGroups items={skills} />
         </Section>
       )}
@@ -267,7 +307,11 @@ export function PortfolioSections({ portfolio }: { portfolio: Portfolio }) {
         <Section index="05" id="projetos" title={labels.projects} count={projects.length}>
           <div className="grid gap-3 sm:grid-cols-2">
             {projects.map((item) => (
-              <ProjectCard key={item.id} item={item} />
+              <ProjectCard
+                key={item.id}
+                item={item}
+                wide={item.is_featured && Boolean(item.image_url)}
+              />
             ))}
           </div>
         </Section>

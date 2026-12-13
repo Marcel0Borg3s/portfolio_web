@@ -55,6 +55,8 @@ export interface Project {
   secondary_url: string
   secondary_label: string
   is_featured: boolean
+  image_url: string | null
+  image_alt: string
   priority: number
   created_at: string
   updated_at: string
@@ -67,6 +69,7 @@ export interface Certification {
   issue_date: string | null
   credential_url: string
   description: string
+  priority: number
   created_at: string
   updated_at: string
 }
