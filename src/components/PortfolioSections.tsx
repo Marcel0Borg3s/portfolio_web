@@ -174,7 +174,7 @@ function ProjectCard({ item, wide = false }: { item: Project; wide?: boolean }) 
       </p>
       {item.image_url && (
         <a
-          className="mt-3 block overflow-hidden rounded-xl border border-stone-200 dark:border-stone-800"
+          className="mt-3 block overflow-hidden rounded-xl border border-stone-200 bg-stone-100 dark:border-stone-800 dark:bg-stone-800"
           href={item.image_url}
           target="_blank"
           rel="noreferrer"
@@ -183,7 +183,7 @@ function ProjectCard({ item, wide = false }: { item: Project; wide?: boolean }) 
             className="h-auto w-full"
             src={item.image_url}
             alt={item.image_alt || item.title}
-            loading="lazy"
+            decoding="async"
           />
         </a>
       )}
